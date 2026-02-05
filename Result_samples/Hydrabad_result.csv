@@ -1,0 +1,10 @@
+ID,Lat,Lon,Total_Hospital_km,Nearest_Road_m,Avg_Transport_km,Elevation_m,Pop_Density,Protection_Score,Air_Quality,Seismic_Zone
+1,9.9312,76.2673,77.55,5.17,0.73,25.99,9105.47,40,80,Seismic Zone-III
+2,9.9492,76.2673,57.14,19.04,1.31,21.11,7178.39,40,80,Seismic Zone-III
+3,9.9439,76.2802,50.76,24.86,1.14,24.79,10773.99,40,80,Seismic Zone-III
+4,9.9312,76.2856,66.05,0.0,1.88,20.05,1581.96,40,80,Seismic Zone-III
+5,9.9185,76.2802,47.59,7.17,0.0,28.82,9384.81,40,80,Seismic Zone-III
+6,9.9132,76.2673,32.08,24.55,0.0,21.8,7173.59,45,80,Seismic Zone-III
+7,9.9185,76.2544,42.12,0.0,0.0,19.65,4370.0,45,80,Seismic Zone-III
+8,9.9312,76.249,42.03,31.07,1.72,30.41,14859.05,40,80,Seismic Zone-III
+9,9.9439,76.2544,71.89,6.73,1.7,27.21,16787.76,40,80,Seismic Zone-III
