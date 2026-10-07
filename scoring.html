@@ -3,250 +3,296 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Site Scoring Dashboard</title>
+    <title>Multi-Criteria Site Scoring Matrix</title>
+
+    <!-- Tailwind CSS Engine -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: { 
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
                     colors: {
                         primary: '#457aff',
+                        'primary-hover': '#3264e6',
+                        'primary-light': '#f0f4ff'
                     }
                 }
             }
         }
     </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
-        .container-shadow {
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
-                        0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        :root {
+            --primary: #457aff;
+            --primary-hover: #3264e6;
+            --bg-base: #f8fafc;
+            --surface-card: #ffffff;
+            --border-subtle: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
         }
-        .tooltip { position: relative; display: inline-block; cursor: pointer; }
-        .tooltip .tooltiptext {
-            visibility: hidden; width: 260px; background-color: #111;
-            color: #fff; border-radius: 0.5rem; padding: 8px; position: absolute;
-            z-index: 10; bottom: 125%; left: 50%; margin-left: -130px;
-            opacity: 0; transition: opacity 0.3s;
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
         }
-        .tooltip .tooltiptext::after {
-            content: ""; position: absolute; top: 100%; left: 50%;
-            margin-left: -5px; border-width: 5px; border-style: solid;
-            border-color: #111 transparent transparent transparent;
+
+        /* Glassmorphism Tooltip */
+        .tooltip-container {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
-        .tooltip:hover .tooltiptext { visibility: visible; opacity: 1; }
-        /* Professional table styling */
-        .table-pro th, .table-pro td {
-            padding: 12px 16px;
-            text-align: left;
-            white-space: nowrap; /* Prevents wrapping */
+
+        .tooltip-container .tooltip-content {
+            visibility: hidden;
+            opacity: 0;
+            position: absolute;
+            bottom: 130%;
+            left: 50%;
+            transform: translateX(-50%) translateY(4px);
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            white-space: nowrap;
+            border-radius: 6px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 50;
+            pointer-events: none;
         }
-        .table-pro thead {
-            background-color: #457aff;
+
+        .tooltip-container .tooltip-content::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 5px;
+            border-style: solid;
+            border-color: #0f172a transparent transparent transparent;
         }
-        .table-pro thead th {
-            color: #ffffff;
+
+        .tooltip-container:hover .tooltip-content {
+            visibility: visible;
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Enterprise Table Styling */
+        .scoring-table-wrapper {
+            max-height: 600px;
+            overflow: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .scoring-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.85rem;
+        }
+
+        .scoring-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: #f8fafc;
+            color: var(--text-muted);
             font-weight: 600;
             text-transform: uppercase;
-            font-size: 0.875rem;
-        }
-        .table-pro tbody tr:nth-child(even) {
-            background-color: #f8fafc;
-        }
-        .table-pro tbody tr:hover {
-            background-color: #e2e8f0;
-            transition: background-color 0.2s ease-in-out;
+            font-size: 0.7rem;
+            letter-spacing: 0.05em;
+            padding: 12px 14px;
+            border-bottom: 2px solid var(--border-subtle);
+            white-space: nowrap;
         }
 
-        /* Professional CSS for Site Scoring Dashboard */
-body {
-    font-family: 'Inter', sans-serif;
-    background-color: #f1f5f9;
-}
+        .scoring-table tbody tr {
+            background-color: #ffffff;
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
 
-.container-shadow {
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
-                0 4px 6px -2px rgba(0, 0, 0, 0.05);
-}
+        .scoring-table tbody tr:nth-child(even) {
+            background-color: #fafbfc;
+        }
 
-.tooltip {
-    position: relative;
-    display: inline-block;
-    cursor: pointer;
-}
+        .scoring-table tbody tr:hover {
+            background-color: #eef2ff !important;
+        }
 
-.tooltip .tooltiptext {
-    visibility: hidden;
-    width: 260px;
-    background-color: #111;
-    color: #fff;
-    border-radius: 0.5rem;
-    padding: 8px;
-    position: absolute;
-    z-index: 10;
-    bottom: 125%;
-    left: 50%;
-    margin-left: -130px;
-    opacity: 0;
-    transition: opacity 0.3s;
-}
+        .scoring-table tbody tr.row-selected {
+            background-color: #e0e7ff !important;
+        }
 
-.tooltip .tooltiptext::after {
-    content: "";
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    margin-left: -5px;
-    border-width: 5px;
-    border-style: solid;
-    border-color: #111 transparent transparent transparent;
-}
+        .scoring-table tbody td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border-subtle);
+            white-space: nowrap;
+        }
 
-.tooltip:hover .tooltiptext {
-    visibility: visible;
-    opacity: 1;
-}
+        /* Value Badges */
+        .metric-pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-align: center;
+            min-width: 48px;
+        }
+        .pill-high { background: #dcfce7; color: #166534; }
+        .pill-mid  { background: #fef3c7; color: #92400e; }
+        .pill-low  { background: #fee2e2; color: #991b1b; }
 
-/* Table styling for the results table */
-.table-pro {
-    width: 100%;
-    border-collapse: collapse;
-    border-radius: 0.5rem;
-    overflow: hidden; /* Ensures rounded corners apply to the entire table */
-}
-
-.table-pro th, .table-pro td {
-    padding: 12px 16px;
-    text-align: left;
-    white-space: nowrap;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.table-pro thead {
-    background-color: #457aff;
-}
-
-.table-pro thead th {
-    color: #ffffff;
-    font-weight: 600;
-    text-transform: uppercase;
-    font-size: 0.875rem;
-}
-
-.table-pro tbody tr:nth-child(even) {
-    background-color: #f8fafc;
-}
-
-.table-pro tbody tr:hover {
-    background-color: #e2e8f0;
-    transition: background-color 0.2s ease-in-out;
-}
-
-/* Table styling for the scoring rules table */
-.scoring-rules-table {
-    border-collapse: collapse;
-    width: 100%;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.5rem;
-    overflow: hidden;
-}
-
-.scoring-rules-table th, .scoring-rules-table td {
-    padding: 12px 16px;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.scoring-rules-table thead {
-    background-color: #cbd5e1;
-}
-
-.scoring-rules-table thead th {
-    color: #374151;
-    font-weight: 600;
-}
-
-.nextpage {
-  text-align: center;
-  margin-top: 2rem;
-}
-
-.nextpage a button {
-  background-color: #457aff;
-  color: #ffffff;
-  border: none;
-  padding: 12px 24px;
-  font-size: 1rem;
-  font-weight: 600;
-  border-radius: 0.5rem;
-  cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.2s ease;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-.nextpage a button:hover {
-  background-color: #3867d6; /* A slightly darker shade for hover effect */
-  transform: translateY(-2px); /* Lifts the button slightly on hover */
-  box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
-}
-
-.nextpage a button:active {
-  background-color: #2b54a6; /* A darker shade for active state */
-  transform: translateY(0); /* Resets the button position on click */
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.nextpage a {
-  text-decoration: none;
-}
+        .overall-score-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
     </style>
 </head>
-<body class="p-6 sm:p-10">
+<body class="py-8 px-4 sm:px-8 lg:px-12">
 
-    <div class="max-w-7xl mx-auto bg-white rounded-xl container-shadow p-6 sm:p-10">
-        <h1 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-2 text-center">🌍 Site Scoring Dashboard</h1>
-        <p class="text-gray-600 text-center mb-8">Hover on each score for detailed remarks.</p>
+    <!-- Main Container -->
+    <div class="max-w-[1600px] mx-auto space-y-6">
 
-        <div id="results-container" class="overflow-x-auto"></div>
+        <!-- Top Header Navigation -->
+        <header class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-100 text-primary text-xs font-semibold uppercase tracking-wider mb-2">
+                    <i data-lucide="calculator" class="w-3.5 h-3.5"></i> MCDA Algorithmic Engine
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Geospatial Site Scoring Matrix</h1>
+                <p class="text-sm text-slate-500 mt-1">Multi-criteria decision analysis using Gaussian and inverse-distance normalizations.</p>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <a href="dashboard.html" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 text-sm font-semibold transition-all">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Detailed Dashboard
+                </a>
+                <a href="map.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold shadow-sm hover:shadow transition-all">
+                    <i data-lucide="map" class="w-4 h-4"></i> Show Spatial Map
+                </a>
+            </div>
+        </header>
 
-        <div class="nextpage">
-            <a href="map.html">
-                <button>
-                    Show Map
-                </button>
-            </a>
+        <!-- KPI Quick Stat Summary -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Scored Sites</span>
+                <div class="text-2xl font-bold text-slate-900 mt-1" id="stat-total-sites">0</div>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Top Overall Score</span>
+                <div class="text-2xl font-bold text-emerald-600 mt-1" id="stat-top-score">0.0</div>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Mean Composite Score</span>
+                <div class="text-2xl font-bold text-primary mt-1" id="stat-mean-score">0.0</div>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Viable Locations (>75)</span>
+                <div class="text-2xl font-bold text-indigo-600 mt-1" id="stat-viable-count">0</div>
+            </div>
         </div>
 
-    
+        <!-- Selected Site Inspector Drawer (Visible on Row Click) -->
+        <div id="inspector-card" class="hidden bg-gradient-to-r from-blue-50/50 via-white to-white rounded-xl border border-blue-200 p-6 shadow-sm">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-primary text-white flex items-center justify-center font-bold" id="ins-id-tag">#</div>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900" id="ins-title">Site Analysis Overview</h2>
+                        <p class="text-xs text-slate-500" id="ins-coords">Coordinates: -</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-right">
+                        <span class="text-xs font-semibold text-slate-500 uppercase">Composite Score</span>
+                        <div class="text-2xl font-black text-primary" id="ins-overall">0.0</div>
+                    </div>
+                    <button onclick="document.getElementById('inspector-card').classList.add('hidden')" class="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
 
-        <!-- <h2 class="text-2xl font-bold text-gray-800 mt-12 mb-4">📊 Scoring Rules</h2> -->
-        <!-- <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200 border border-gray-200 rounded-lg">
-                <thead class="bg-gray-50">
-                    <tr>
-                        <th class="px-4 py-2 text-left text-sm font-semibold text-gray-700">Parameter</th>
-                        <th class="px-4 py-2 text-left text-sm font-semibold text-gray-700">Scoring Logic</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-200 text-sm text-gray-700">
-                    <tr><td class="px-4 py-2 font-medium">Hospital Distance</td><td class="px-4 py-2">Closer = Higher score (Inverse Linear)</td></tr>
-                    <tr><td class="px-4 py-2 font-medium">Road Proximity</td><td class="px-4 py-2">Closer = Higher score (Inverse Linear)</td></tr>
-                    <tr><td class="px-4 py-2 font-medium">Transport Distance</td><td class="px-4 py-2">Closer = Higher score (Inverse Linear)</td></tr>
-                    <tr><td class="px-4 py-2 font-medium">Elevation</td><td class="px-4 py-2">Near mean = Higher score (Gaussian)</td></tr>
-                    <tr><td class="px-4 py-2 font-medium">Population Density</td><td class="px-4 py-2">Near mean = Higher score (Gaussian)</td></tr>
-                    <tr><td class="px-4 py-2 font-medium">Protection Score</td><td class="px-4 py-2">Higher = Better (Linear)</td></tr>
-                    <tr><td class="px-4 py-2 font-medium">Air Quality</td><td class="px-4 py-2">Higher = Better (Linear)</td></tr>
-                    <tr><td class="px-4 py-2 font-medium">Seismic Zone</td><td class="px-4 py-2">Zone-II = Best, Zone-V = Worst (Fixed Mapping)</td></tr>
-                </tbody>
-            </table>
-        </div> -->
+            <!-- Detailed Score Sub-Metrics -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 mt-4" id="ins-breakdown">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+
+        <!-- Main Table Card -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
+            
+            <!-- Table Action Toolbar -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="relative w-full sm:w-72">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input 
+                        type="text" 
+                        id="table-search" 
+                        oninput="handleSearch()"
+                        placeholder="Search by Site ID..." 
+                        class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                    />
+                </div>
+                <div class="text-xs text-slate-500 flex items-center gap-2">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+                    Hover on badges for criteria notes. Click any row to expand details.
+                </div>
+            </div>
+
+            <!-- Matrix Table -->
+            <div id="results-container" class="scoring-table-wrapper">
+                <div class="p-8 text-center text-slate-400 text-sm">Parsing scoring records...</div>
+            </div>
+        </div>
+
     </div>
 
     <script>
+        let rawScoredData = [];
+
         async function loadCSV() {
-            const res = await fetch("location_analysis_results.csv");
-            const text = await res.text();
-            return parseCSV(text);
+            try {
+                const res = await fetch("location_analysis_results.csv");
+                if (!res.ok) throw new Error("Network response error");
+                const text = await res.text();
+                return parseCSV(text);
+            } catch (err) {
+                console.error("Failed to load CSV:", err);
+                document.getElementById("results-container").innerHTML = `
+                    <div class="p-8 text-center text-red-500 text-sm">
+                        Unable to load <code>location_analysis_results.csv</code>. Ensure the file is accessible in your workspace root.
+                    </div>
+                `;
+                return [];
+            }
         }
 
         function parseCSV(csv) {
@@ -254,98 +300,244 @@ body {
             const headers = lines[0].split(',').map(h => h.trim());
             return lines.slice(1).map(line => {
                 const values = line.split(',').map(v => v.trim());
-                return headers.reduce((obj,h,i)=>{
+                return headers.reduce((obj, h, i) => {
                     let val = values[i];
-                    if(!isNaN(val) && val!=="") val = parseFloat(val);
+                    if (!isNaN(val) && val !== "") val = parseFloat(val);
                     obj[h] = val;
                     return obj;
-                },{});
+                }, {});
             });
         }
 
+        function getScorePill(val) {
+            const num = parseFloat(val);
+            let cls = 'pill-mid';
+            if (num >= 80) cls = 'pill-high';
+            else if (num < 55) cls = 'pill-low';
+            return `<span class="metric-pill ${cls}">${num.toFixed(1)}</span>`;
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
+            lucide.createIcons();
             const data = await loadCSV();
+            if (!data.length) return;
 
-            // helper scoring
-            const minMaxScore=(val,min,max,invert=false)=>{
-                if(max===min) return 100;
-                if(invert) return ((max-val)/(max-min))*100;
-                return ((val-min)/(max-min))*100;
-            }
-            const gaussian=(val,mean,std)=>{
-                if(std===0) return 100;
-                return Math.exp(-Math.pow(val-mean,2)/(2*Math.pow(std,2)))*100;
-            }
-            const seismicScore=z=>{
-                const map={"Seismic Zone-II":100,"Seismic Zone-III":60,"Seismic Zone-IV":30,"Seismic Zone-V":0};
-                return map[z]??50;
-            }
+            // Mathematical Normalizations
+            const minMaxScore = (val, min, max, invert = false) => {
+                if (max === min) return 100;
+                if (invert) return ((max - val) / (max - min)) * 100;
+                return ((val - min) / (max - min)) * 100;
+            };
 
-            // compute stats
-            const hosp=data.map(d=>d.Total_Hospital_km);
-            const road=data.map(d=>d.Nearest_Road_m);
-            const trans=data.map(d=>d.Avg_Transport_km);
-            const elev=data.map(d=>d.Elevation_m);
-            const pop=data.filter(d=>d.Pop_Density>0).map(d=>d.Pop_Density);
-            const prot=data.map(d=>d.Protection_Score);
-            const air=data.map(d=>d.Air_Quality);
-            const minHosp=Math.min(...hosp), maxHosp=Math.max(...hosp);
-            const minRoad=Math.min(...road), maxRoad=Math.max(...road);
-            const minTrans=Math.min(...trans), maxTrans=Math.max(...trans);
-            const meanElev=elev.reduce((a,b)=>a+b,0)/elev.length;
-            const stdElev=Math.sqrt(elev.map(x=>Math.pow(x-meanElev,2)).reduce((a,b)=>a+b)/elev.length);
-            const meanPop=pop.reduce((a,b)=>a+b,0)/pop.length;
-            const stdPop=Math.sqrt(pop.map(x=>Math.pow(x-meanPop,2)).reduce((a,b)=>a+b)/pop.length);
-            const minProt=Math.min(...prot), maxProt=Math.max(...prot);
+            const gaussian = (val, mean, std) => {
+                if (std === 0) return 100;
+                return Math.exp(-Math.pow(val - mean, 2) / (2 * Math.pow(std, 2))) * 100;
+            };
 
-            const scored=data.map(d=>{
-                const s={};
-                s.Hospital=minMaxScore(d.Total_Hospital_km,minHosp,maxHosp,true).toFixed(1);
-                s.Road=minMaxScore(d.Nearest_Road_m,minRoad,maxRoad,true).toFixed(1);
-                s.Transport=minMaxScore(d.Avg_Transport_km,minTrans,maxTrans,true).toFixed(1);
-                s.Elevation=gaussian(d.Elevation_m,meanElev,stdElev).toFixed(1);
-                s.Pop=d.Pop_Density>0?gaussian(d.Pop_Density,meanPop,stdPop).toFixed(1):0;
-                s.Protection=minMaxScore(d.Protection_Score,minProt,maxProt).toFixed(1);
-                s.Air=minMaxScore(d.Air_Quality,0,100).toFixed(1);
-                s.Seismic=seismicScore(d.Seismic_Zone).toFixed(1);
-                const vals=Object.values(s).map(Number);
-                const overall=(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1);
-                return {id:d.ID,lat:d.Lat,lon:d.Lon,scores:s,overall};
+            const seismicScore = z => {
+                const map = { "Seismic Zone-II": 100, "Seismic Zone-III": 65, "Seismic Zone-IV": 35, "Seismic Zone-V": 10 };
+                return map[z] ?? 50;
+            };
+
+            const hosp = data.map(d => d.Total_Hospital_km || 0);
+            const road = data.map(d => d.Nearest_Road_m || 0);
+            const trans = data.map(d => d.Avg_Transport_km || 0);
+            const elev = data.map(d => d.Elevation_m || 0);
+            const pop = data.filter(d => (d.Pop_Density || 0) > 0).map(d => d.Pop_Density);
+            const prot = data.map(d => d.Protection_Score || 0);
+
+            const minHosp = Math.min(...hosp), maxHosp = Math.max(...hosp);
+            const minRoad = Math.min(...road), maxRoad = Math.max(...road);
+            const minTrans = Math.min(...trans), maxTrans = Math.max(...trans);
+
+            const meanElev = elev.reduce((a, b) => a + b, 0) / elev.length;
+            const stdElev = Math.sqrt(elev.map(x => Math.pow(x - meanElev, 2)).reduce((a, b) => a + b) / elev.length);
+
+            const meanPop = pop.length ? (pop.reduce((a, b) => a + b, 0) / pop.length) : 1;
+            const stdPop = pop.length ? Math.sqrt(pop.map(x => Math.pow(x - meanPop, 2)).reduce((a, b) => a + b) / pop.length) : 1;
+
+            const minProt = Math.min(...prot), maxProt = Math.max(...prot);
+
+            rawScoredData = data.map(d => {
+                const s = {};
+                s.Hospital = minMaxScore(d.Total_Hospital_km, minHosp, maxHosp, true).toFixed(1);
+                s.Road = minMaxScore(d.Nearest_Road_m, minRoad, maxRoad, true).toFixed(1);
+                s.Transport = minMaxScore(d.Avg_Transport_km, minTrans, maxTrans, true).toFixed(1);
+                s.Elevation = gaussian(d.Elevation_m, meanElev, stdElev).toFixed(1);
+                s.Pop = d.Pop_Density > 0 ? gaussian(d.Pop_Density, meanPop, stdPop).toFixed(1) : (0).toFixed(1);
+                s.Protection = minMaxScore(d.Protection_Score, minProt, maxProt).toFixed(1);
+                s.Air = minMaxScore(d.Air_Quality, 0, 100).toFixed(1);
+                s.Seismic = seismicScore(d.Seismic_Zone).toFixed(1);
+
+                const vals = Object.values(s).map(Number);
+                const overall = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+
+                return {
+                    id: d.ID,
+                    lat: typeof d.Lat === 'number' ? d.Lat.toFixed(3) : d.Lat,
+                    lon: typeof d.Lon === 'number' ? d.Lon.toFixed(3) : d.Lon,
+                    raw: d,
+                    scores: s,
+                    overall: parseFloat(overall)
+                };
             });
 
-            // render table
-            document.getElementById("results-container").innerHTML=`
-                <table class="min-w-full divide-y divide-gray-200 border rounded-lg table-pro">
-                    <thead class="bg-primary">
+            // Update Summary KPI Statistics
+            document.getElementById('stat-total-sites').innerText = rawScoredData.length;
+            const scoresArr = rawScoredData.map(d => d.overall);
+            document.getElementById('stat-top-score').innerText = Math.max(...scoresArr).toFixed(1);
+            document.getElementById('stat-mean-score').innerText = (scoresArr.reduce((a, b) => a + b, 0) / scoresArr.length).toFixed(1);
+            document.getElementById('stat-viable-count').innerText = rawScoredData.filter(d => d.overall >= 75).length;
+
+            renderMatrixTable(rawScoredData);
+        });
+
+        function renderMatrixTable(items) {
+            const container = document.getElementById("results-container");
+            if (!items.length) {
+                container.innerHTML = `<div class="p-8 text-center text-slate-400 text-sm">No matching sites found.</div>`;
+                return;
+            }
+
+            container.innerHTML = `
+                <table class="scoring-table">
+                    <thead>
                         <tr>
-                            <th class="px-3 py-2 text-left text-sm font-medium">ID</th>
-                            <th class="px-3 py-2 text-left text-sm font-medium">Lat</th>
-                            <th class="px-3 py-2 text-left text-sm font-medium">Lon</th>
-                            <th class="px-3 py-2 text-left text-sm font-medium">Scores </th>
-                            
-                            <th class="px-3 py-2 text-left text-sm font-medium">Overall</th>
+                            <th>Site ID</th>
+                            <th>Coordinates</th>
+                            <th>Overall</th>
+                            <th>Hospital</th>
+                            <th>Road</th>
+                            <th>Transit</th>
+                            <th>Elevation</th>
+                            <th>Population</th>
+                            <th>Protection</th>
+                            <th>Air</th>
+                            <th>Seismic</th>
                         </tr>
                     </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
-                        ${scored.map(r=>`
-                            <tr>
-                                <td class="px-3 py-2">${r.id}</td>
-                                <td class="px-3 py-2">${r.lat}</td>
-                                <td class="px-3 py-2">${r.lon}</td>
-                                <td class="px-3 py-2 tooltip">${r.scores.Hospital}<span class="tooltiptext">Hospital score = ${r.scores.Hospital}/100</span></td>
-                                <td class="px-3 py-2 tooltip">${r.scores.Road}<span class="tooltiptext">Road score = ${r.scores.Road}/100</span></td>
-                                <td class="px-3 py-2 tooltip">${r.scores.Transport}<span class="tooltiptext">Transport score = ${r.scores.Transport}/100</span></td>
-                                <td class="px-3 py-2 tooltip">${r.scores.Elevation}<span class="tooltiptext">Elevation score = ${r.scores.Elevation}/100</span></td>
-                                <td class="px-3 py-2 tooltip">${r.scores.Pop}<span class="tooltiptext">Pop score = ${r.scores.Pop}/100</span></td>
-                                <td class="px-3 py-2 tooltip">${r.scores.Protection}<span class="tooltiptext">Protection score = ${r.scores.Protection}/100</span></td>
-                                <td class="px-3 py-2 tooltip">${r.scores.Air}<span class="tooltiptext">Air score = ${r.scores.Air}/100</span></td>
-                                <td class="px-3 py-2 tooltip">${r.scores.Seismic}<span class="tooltiptext">Seismic score = ${r.scores.Seismic}/100</span></td>
-                                <td class="px-3 py-2 font-bold text-primary">${r.overall}</td>
-                            </tr>
-                        `).join("")}
+                    <tbody>
+                        ${items.map(r => {
+                            const scoreClass = r.overall >= 80 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                                               r.overall >= 70 ? 'bg-blue-50 text-blue-700 border border-blue-200' :
+                                               'bg-amber-50 text-amber-700 border border-amber-200';
+
+                            return `
+                                <tr onclick="inspectRow(${r.id})" id="row-${r.id}">
+                                    <td class="font-bold text-slate-800">#${r.id}</td>
+                                    <td class="text-slate-500 font-mono text-xs">${r.lat},${r.lon}</td>
+                                    <td>
+                                        <span class="overall-score-pill ${scoreClass}">
+                                            ${r.overall.toFixed(1)}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="tooltip-container">
+                                            ${getScorePill(r.scores.Hospital)}
+                                            <span class="tooltip-content">Hospital Access: ${r.scores.Hospital}/100</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="tooltip-container">
+                                            ${getScorePill(r.scores.Road)}
+                                            <span class="tooltip-content">Arterial Road Proximity: ${r.scores.Road}/100</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="tooltip-container">
+                                            ${getScorePill(r.scores.Transport)}
+                                            <span class="tooltip-content">Public Transport Access: ${r.scores.Transport}/100</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="tooltip-container">
+                                            ${getScorePill(r.scores.Elevation)}
+                                            <span class="tooltip-content">Elevation Suitability: ${r.scores.Elevation}/100</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="tooltip-container">
+                                            ${getScorePill(r.scores.Pop)}
+                                            <span class="tooltip-content">Population Density Match: ${r.scores.Pop}/100</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="tooltip-container">
+                                            ${getScorePill(r.scores.Protection)}
+                                            <span class="tooltip-content">Ecological Protection: ${r.scores.Protection}/100</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="tooltip-container">
+                                            ${getScorePill(r.scores.Air)}
+                                            <span class="tooltip-content">Air Purity Score: ${r.scores.Air}/100</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="tooltip-container">
+                                            ${getScorePill(r.scores.Seismic)}
+                                            <span class="tooltip-content">Seismic Stability Rating: ${r.scores.Seismic}/100</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join("")}
                     </tbody>
-                </table>`;
-        });
+                </table>
+            `;
+            lucide.createIcons();
+        }
+
+        function handleSearch() {
+            const q = document.getElementById('table-search').value.toLowerCase();
+            const filtered = rawScoredData.filter(d => 
+                String(d.id).toLowerCase().includes(q) ||
+                String(d.lat).includes(q) ||
+                String(d.lon).includes(q)
+            );
+            renderMatrixTable(filtered);
+        }
+
+        function inspectRow(siteId) {
+            const site = rawScoredData.find(d => d.id === siteId);
+            if (!site) return;
+
+            document.querySelectorAll('.scoring-table tbody tr').forEach(tr => tr.classList.remove('row-selected'));
+            const selectedRow = document.getElementById(`row-${siteId}`);
+            if (selectedRow) selectedRow.classList.add('row-selected');
+
+            const drawer = document.getElementById('inspector-card');
+            drawer.classList.remove('hidden');
+
+            document.getElementById('ins-id-tag').innerText = `#${site.id}`;
+            document.getElementById('ins-title').innerText = `Site Evaluation Diagnostics - #${site.id}`;
+            document.getElementById('ins-coords').innerText = `Latitude: ${site.lat} | Longitude: ${site.lon}`;
+            document.getElementById('ins-overall').innerText = site.overall.toFixed(1);
+
+            const breakdown = document.getElementById('ins-breakdown');
+            const metrics = [
+                { label: 'Hospital', val: site.scores.Hospital },
+                { label: 'Road', val: site.scores.Road },
+                { label: 'Transport', val: site.scores.Transport },
+                { label: 'Elevation', val: site.scores.Elevation },
+                { label: 'Pop Match', val: site.scores.Pop },
+                { label: 'Protection', val: site.scores.Protection },
+                { label: 'Air Purity', val: site.scores.Air },
+                { label: 'Seismic', val: site.scores.Seismic }
+            ];
+
+            breakdown.innerHTML = metrics.map(m => `
+                <div class="bg-white p-3 rounded-lg border border-slate-200">
+                    <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">${m.label}</span>
+                    <span class="text-base font-bold text-slate-800 mt-0.5 block">${m.val}</span>
+                    <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mt-2">
+                        <div class="bg-primary h-full rounded-full" style="width: ${m.val}%"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
     </script>
 </body>
 </html>
